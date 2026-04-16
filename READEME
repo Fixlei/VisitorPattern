@@ -1,0 +1,57 @@
+# Visitor Pattern -- IT Services Examples
+
+## What is the Visitor Pattern?
+
+The Visitor pattern lets you **add new operations to existing class hierarchies without modifying those classes**. It separates *what you do* (the operation) from *what you do it to* (the data structure).
+
+**Use it when:**
+- Your element types (data classes) are **stable** — you rarely add new types.
+- Your operations are **volatile** — you frequently add new ways to process the data.
+- You want to avoid polluting data classes with unrelated logic (billing, auditing, reporting, exporting...).
+
+## Project Structure
+
+```
+visitor-pattern/
+├── README.md
+│
+│
+└── itservices/
+    ├── InfraResource.java             # Element interface
+    ├── InfraVisitor.java              # Visitor interface
+    │
+    ├── Server.java                    # Concrete Element
+    ├── Database.java                  # Concrete Element
+    ├── CloudStorage.java              # Concrete Element
+    │
+    ├── CostEstimationVisitor.java     # Concrete Visitor — monthly cost
+    ├── SecurityAuditVisitor.java      # Concrete Visitor — compliance check
+    │
+    └── ITServicesDemo.java            # Main — runs both visitors
+```
+
+## How Double Dispatch Works
+
+The "trick" behind Visitor is **double dispatch** — the operation that runs depends on *both* the element type *and* the visitor type.
+
+## IT Services Example
+
+**Elements (stable):** Server, Database, CloudStorage — these represent infrastructure resources. The types of resources a company manages are well-defined.
+
+**Visitors (volatile):**
+- `CostEstimationVisitor` — Calculates monthly cost. Pricing depends on resource type (CPU/RAM for servers, storage + encryption for databases, region-based for cloud).
+- `SecurityAuditVisitor` — Checks compliance. Each resource type has different security rules (firewall for servers, encryption for databases, region policy for storage).
+
+**Adding a new operation:** Need a `CapacityReportVisitor`? One new class. No existing code touched.
+
+## When NOT to Use Visitor
+
+- If your element types change frequently (new services, new resource types), Visitor forces you to update every existing Visitor class. In that case, polymorphism with virtual methods is simpler.
+- If you only have one or two operations, Visitor adds unnecessary complexity.
+- If the operation logic is the same across all element types, you do not need type-specific dispatch.
+
+| Open-Closed Principle | New operations = new Visitor class, no edits to elements |
+| Interface Segregation | Element interface has only `accept()`; Visitor has one method per type |
+| Double Dispatch | `accept()` + overloaded `visit()` resolves the right method at runtime |
+| Decorator (Lab 10) | Both patterns add behavior without modifying existing classes — Decorator wraps, Visitor dispatches |
+| Command (Lab 7-9) | Both encapsulate operations as objects — Command encapsulates one action, Visitor encapsulates one action across multiple types |
